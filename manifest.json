@@ -1,5 +1,7 @@
 {
   "version": "1.0.0",
+  "authors": [{ "name": "Miaoyww" }],
+  "repository": "https://github.com/Miaoyww/nons-adapter-bilibili",
   "descriptor": {
     "source": "bilibili",
     "displayName": "哔哩哔哩",
