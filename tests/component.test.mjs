@@ -221,9 +221,19 @@ test('Component search, playback and MV keep signed params and mirror URLs', asy
       { name: 'UP', reference: { source: 'bilibili', kind: 'artist', id: '7' } }
     ])
     assert.equal(
-      tracker.data.data.items[0].cover.original,
+      tracker.data.data.items[0].cover.reference,
       'https://user:secret@192.168.1.10:8443/archive/cover.jpg?token=public'
     )
+    const cover = fixture.call('music.resolve-cover', {
+      reference: tracker.data.data.items[0].cover.reference,
+      size: 'large'
+    })
+    assert.equal(cover.status, 'ok', JSON.stringify(cover))
+    assert.equal(
+      cover.data.url,
+      'https://user:secret@192.168.1.10:8443/archive/cover.jpg?token=public'
+    )
+    assert.deepEqual(cover.data.headers, [])
 
     const audio = fixture.call('music.resolve-playback', {
       track: tracker.data.data.items[0].reference,

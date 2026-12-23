@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": [{ "name": "Miaoyww" }],
   "repository": "https://github.com/Miaoyww/nons-adapter-bilibili",
   "descriptor": {
     "source": "bilibili",
     "displayName": "哔哩哔哩",
     "description": "扫码登录哔哩哔哩，搜索并播放视频音轨，可为歌曲查找和播放 MV。",
-    "contractVersion": 2,
+    "contractVersion": 3,
     "platforms": ["bilibili"],
     "loginMethods": [{ "id": "qr", "label": "扫码登录" }],
     "capabilities": ["search", "mv", "account", "lyricMatch"],

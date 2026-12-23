@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 曲目封面改为不透明引用，由适配器 `resolve-cover` 解析并继续支持本地/私网图片地址；版本升至 `1.1.0`。
+
 ### Changed
 
 - 契约版本升至 `2`，移除 `descriptor.coverHosts`、`permissions.httpHosts` 和 `permissions.websocketHosts`。

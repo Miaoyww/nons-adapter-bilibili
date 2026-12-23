@@ -87,6 +87,7 @@ impl Adapter {
             }
             "music.account" => api::account(host, &mut self.login, request),
             "music.read-track" => api::read_track(host, request),
+            "music.resolve-cover" => model::resolve_cover(request),
             "music.business" => {
                 if request["operation"] != "search" || request["kind"] != "track" {
                     return Err(model::Error::new("unsupported", "business.operation"));
@@ -107,10 +108,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn manifest_uses_contract_two_without_host_declarations() {
+    fn manifest_uses_current_contract_without_host_declarations() {
         let manifest: Value = serde_json::from_str(include_str!("../manifest.json")).unwrap();
-        assert_eq!(manifest["version"], "1.0.0");
-        assert_eq!(manifest["descriptor"]["contractVersion"], 2);
+        assert_eq!(manifest["version"], "1.1.0");
+        assert_eq!(manifest["descriptor"]["contractVersion"], 3);
         assert!(manifest["descriptor"].get("coverHosts").is_none());
         assert!(manifest["permissions"].get("httpHosts").is_none());
         assert!(manifest["permissions"].get("websocketHosts").is_none());

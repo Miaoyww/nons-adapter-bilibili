@@ -49,8 +49,8 @@ pub fn check_reference<'a>(value: &'a Value, kind: &str) -> Result<&'a str> {
     }
     Ok(id)
 }
-pub fn secure_image(value: &Value) -> String {
-    let url = text(value);
+pub fn secure_image_url(value: &str) -> String {
+    let url = value.to_owned();
     let url = if url.starts_with("//") {
         format!("https:{url}")
     } else {
@@ -62,9 +62,32 @@ pub fn secure_image(value: &Value) -> String {
         url
     }
 }
+pub fn secure_image(value: &Value) -> String {
+    secure_image_url(&text(value))
+}
 pub fn cover(value: &Value) -> Value {
     let url = secure_image(value);
     json!({"original":url,"small":url,"normal":url,"large":url,"exlarge":url})
+}
+pub fn cover_reference(value: &Value) -> Value {
+    let raw = text(value);
+    if raw.trim().is_empty() {
+        cover(value)
+    } else {
+        json!({"reference":raw})
+    }
+}
+pub fn resolve_cover(request: &Value) -> Result<Value> {
+    let reference = request["reference"]
+        .as_str()
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && value.len() <= 2048)
+        .ok_or_else(|| Error::new("invalidData", "cover.reference"))?;
+    let size = request["size"].as_str().unwrap_or("original");
+    if !matches!(size, "small" | "normal" | "large" | "exlarge" | "original") {
+        return Err(Error::new("invalidData", "cover.size"));
+    }
+    Ok(json!({"url":secure_image_url(reference),"headers":[]}))
 }
 pub fn duration_text(value: &Value) -> u64 {
     let value = text(value);
@@ -125,7 +148,7 @@ pub fn track(value: &Value, requested: &Value, cid_override: Option<u64>) -> Val
         "album": "",
         "albumReference": Value::Null,
         "durationMs": page.map(|page| duration_text(&page["duration"])).unwrap_or_else(|| duration_text(&value["duration"])),
-        "cover": cover(&value["pic"]),
+        "cover": cover_reference(&value["pic"]),
         "associations": [],
         "lyricIdentifiers": if cid > 0 { vec![json!({"kind":"bilibili-cid","id":cid.to_string()})] } else { vec![] }
     })
